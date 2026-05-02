@@ -23,6 +23,8 @@ class DepartmentLedger extends Component
         $qty,
         $type = 'in'; // default to inward
     public $viewMode = 'all';
+    // Define the departments that only allow HW or WHITE
+    protected $rawDepts = ['raw_storage', 'rewind_process', 'damaged_rewind'];
 
     // Add these properties to the top of your class
     // public $availableTypes = [];
@@ -56,8 +58,21 @@ class DepartmentLedger extends Component
     public function addEntry()
     {
         // If it's a pre-dyeing dept, force the shade to 'RAW/WHITE'
-        if (!$this->isShadeRequired()) {
-            $this->shade_code = 'HW';
+        // if (!$this->isShadeRequired()) {
+        //     $this->shade_code = 'HW';
+        // }
+
+        // 1. Dynamic Shade Logic
+        if (in_array($this->currentDept, $this->rawDepts)) {
+            // Force validation to only allow these two
+            $this->validate([
+                'shade_code' => 'required|in:HW,WHITE',
+            ]);
+        } else {
+            // Regular validation for other depts
+            $this->validate([
+                'shade_code' => 'required',
+            ]);
         }
 
         // 1. Basic Validation
@@ -82,7 +97,7 @@ class DepartmentLedger extends Component
             }
         }
 
-        if ($this->type == 'in' && $this->targetDept != 'factory') {
+        if ($this->type == 'in' && $this->targetDept != 'Factory') {
             // Checking if the SOURCE (targetDept) has enough to send
             $balance = Ledger::getBalance($this->targetDept, $this->thread_type, $this->shade_code);
             if ($this->qty > $balance) {

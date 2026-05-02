@@ -91,7 +91,7 @@
                 @endif
             </div> --}}
 
-            <div class="md:col-span-4 flex flex-col relative" x-data="{
+            {{-- <div class="md:col-span-4 flex flex-col relative" x-data="{
                 open: false,
                 search: @entangle('shade_code'),
                 shades: {{ json_encode($allShades) }},
@@ -112,6 +112,56 @@
                     <button type="button" wire:click="addNewShade"
                         class="h-11 px-3 bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl hover:bg-blue-600 hover:text-white transition-all"
                         {{ $this->isShadeRequired() ? '' : 'disabled' }}>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div x-show="open && filteredShades.length > 0"
+                    class="absolute z-50 w-full bg-white border border-slate-200 top-full mt-2 rounded-xl shadow-2xl max-h-52 overflow-y-auto">
+                    <template x-for="shade in filteredShades" :key="shade">
+                        <button type="button" @click="search = shade; open = false;"
+                            class="w-full text-left p-3 hover:bg-blue-50 border-b border-slate-50 last:border-0 font-bold text-slate-800">
+                            <span x-text="shade"></span>
+                        </button>
+                    </template>
+                </div>
+             </div> --}}
+
+            @php
+                // Define the departments that only allow HW or WHITE
+                $isRawDept = in_array($currentDept, ['raw_storage', 'rewind_process', 'damaged_rewind']);
+
+                // Filter the initial list based on the department
+                $availableShades = $isRawDept ? ['HW', 'WHITE'] : $allShades;
+            @endphp
+
+            <div class="md:col-span-4 flex flex-col relative" x-data="{
+                open: false,
+                search: @entangle('shade_code'),
+                shades: {{ json_encode($availableShades) }},
+                isRaw: {{ $isRawDept ? 'true' : 'false' }},
+                get filteredShades() {
+                    // For Raw Depts, show all options if search is empty to help the user
+                    if (this.search === '' && this.isRaw) return this.shades;
+                    if (this.search === '') return [];
+                    return this.shades.filter(i => i.startsWith(this.search.toUpperCase())).slice(0, 10);
+                }
+            }">
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Shade</label>
+
+                <div class="flex gap-1">
+                    {{-- The search is now always enabled for Raw Depts because they have a choice (HW vs WHITE) --}}
+                    <input type="text" x-model="search" @focus="open = true" @click.away="open = false"
+                        placeholder="{{ $isRawDept ? 'PICK HW OR WHITE' : ($this->isShadeRequired() ? 'SEARCH SHADE' : 'HW') }}"
+                        class="flex-1 h-11 bg-slate-50 border border-slate-200 rounded-l-xl px-3 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+
+                    {{-- We block the 'Add New' button for Raw Depts to prevent them from adding random colors to storage --}}
+                    <button type="button" wire:click="addNewShade"
+                        class="h-11 px-3 bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl hover:bg-blue-600 hover:text-white transition-all disabled:opacity-50 disabled:hover:bg-slate-100 disabled:hover:text-current"
+                        {{ $this->isShadeRequired() && !$isRawDept ? '' : 'disabled' }}>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -205,11 +255,17 @@
         </div>
     </div>
 
-    @error('thread_type') <span class="text-[10px] text-red-500 font-bold px-1">{{ $message }}</span> @enderror
+    @error('thread_type')
+        <span class="text-[10px] text-red-500 font-bold px-1">{{ $message }}</span>
+    @enderror
 
-    @error('qty') <span class="text-[10px] text-red-500 font-bold px-1">{{ $message }}</span> @enderror
+    @error('qty')
+        <span class="text-[10px] text-red-500 font-bold px-1">{{ $message }}</span>
+    @enderror
 
-    @error('shade_code') <span class="text-[10px] text-red-500 font-bold px-1">{{ $message }}</span> @enderror
+    @error('shade_code')
+        <span class="text-[10px] text-red-500 font-bold px-1">{{ $message }}</span>
+    @enderror
 
 
     @if (session()->has('error'))
