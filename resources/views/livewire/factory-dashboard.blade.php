@@ -39,6 +39,22 @@
                 </button>
             </div>
         @endif
+
+        <!-- Search & Filter Controls -->
+    <div class="flex items-center gap-3 w-full md:w-auto">
+        <div class="relative flex-1 md:w-64">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-slate-400 text-xs">🔍</span>
+            </div>
+            <input
+                type="text"
+                wire:model.live.debounce.300ms="search"
+                placeholder="SEARCH SHADE CODE..."
+                class="w-full h-11 pl-10 pr-4 bg-white border border-slate-200 rounded-2xl text-[11px] font-black uppercase tracking-tighter outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
+            >
+        </div>
+    </div>
+
         <div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
             <div class="text-right">
                 <div class="text-xs font-bold text-slate-400">Last Updated: {{ now()->format('h:i A') }}</div>
@@ -72,8 +88,8 @@
                             <select wire:model.live="selectedThreadType"
                                 class="bg-transparent text-[9px] font-black text-blue-600 border-none p-0 focus:ring-0 cursor-pointer uppercase">
                                 <option value="all">Show All</option>
-                                <option value="2/60">2/60 Only</option>
-                                <option value="3/68">3/68 Only</option>
+                                <option value="2/60">400m Only</option>
+                                <option value="3/68">5000m Only</option>
                             </select>
                         </div>
                     </th>
@@ -114,7 +130,7 @@
                         {{-- <td class="p-3"> --}}
                         <td
                             class="p-4 sticky left-0 w-48 bg-white z-10 border-r border-slate-100 group-hover:bg-blue-50">
-                            <div class="font-black text-slate-800 text-sm">{{ $stock->thread_type }}</div>
+                            <div class="font-black text-slate-800 text-sm">{{ $stock->thread_type === '2/60' ? '400m' : '5000m' }}</div>
                             <div
                                 class="text-[10px] font-bold {{ $stock->shade_code == 'HW' ? 'text-slate-400' : 'text-blue-600' }}">
                                 {{ $stock->shade_code }}

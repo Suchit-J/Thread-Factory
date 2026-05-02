@@ -11,6 +11,7 @@ class FactoryDashboard extends Component
     public $filterDate;
     public $viewMode = 'all'; // Default to 'all' for the complete overview
     public $selectedThreadType = 'all'; // Default to 'all' for the complete overview
+    public $search = '';
 
     public function mount()
     {
@@ -71,6 +72,10 @@ class FactoryDashboard extends Component
             )
             ->when($this->selectedThreadType !== 'all', function ($query) {
                 return $query->where('thread_type', $this->selectedThreadType);
+            })
+            // Add the shade search logic
+            ->when($this->search, function ($query) {
+                $query->where('shade_code', 'like', '%' . $this->search . '%');
             })
             ->groupBy('thread_type', 'shade_code')
             ->get();
