@@ -3,24 +3,36 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\Attributes\Poll;
 use App\Models\Ledger;
+use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
+#[Poll(5000)]
 class FactoryDashboard extends Component
 {
     public $filterDate;
-    public $viewMode = 'all'; // Default to 'all' for the complete overview
-    public $selectedThreadType = 'all'; // Default to 'all' for the complete overview
+    public $viewMode = 'all';
+    public $selectedThreadType = 'all';
     public $search = '';
 
     public function mount()
     {
-        // Default to today so the dashboard is always relevant when you open it
         $this->filterDate = now()->format('Y-m-d');
     }
 
     public function render()
     {
+        $kpis = [
+            'total_cones'     => (int) Ledger::where('department', 'packaging')->sum(DB::raw('qty_in - qty_out')),
+            'pending_orders'  => Order::where('status', 'pending')->count(),
+            'dispatched_today' => (int) Ledger::where('department', 'dispatched')
+                ->where('entry_date', now()->toDateString())
+                ->sum('qty_in'),
+            'faulty_this_week' => (int) Ledger::whereIn('department', ['damaged_rewind', 'faulty_dyed'])
+                ->whereBetween('entry_date', [now()->startOfWeek()->toDateString(), now()->toDateString()])
+                ->sum('qty_in'),
+        ];
         $stocks = Ledger::select('thread_type', 'shade_code')
             ->when(
                 $this->viewMode === 'daily',
@@ -82,7 +94,8 @@ class FactoryDashboard extends Component
 
         return view('livewire.factory-dashboard', [
             'stocks' => $stocks,
-            'logs' => \App\Models\AuditLog::latest()->take(5)->get(),
+            'kpis'   => $kpis,
+            'logs'   => \App\Models\AuditLog::latest()->take(5)->get(),
         ]);
     }
 }

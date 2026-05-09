@@ -11,6 +11,11 @@
                 <input type="text" wire:model.live="searchTerm" placeholder="Search Dealer Name..."
                     class="w-full h-11 px-4 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
             </div>
+            <a href="{{ route('export.dispatch') }}"
+                class="flex items-center gap-2 bg-white border border-slate-200 px-4 h-11 rounded-xl text-xs font-black uppercase hover:bg-slate-50 transition-all shadow-sm">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export CSV
+            </a>
             <a href="{{ route('dispatch') }}"
                 class="bg-blue-600 text-white px-6 py-2 rounded-xl text-xs font-black uppercase shadow-lg shadow-blue-200 flex items-center h-11">
                 New Order

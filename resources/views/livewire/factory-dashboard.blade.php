@@ -50,14 +50,68 @@
         </div>
     </div>
 
-        <div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-right">
-                <div class="text-xs font-bold text-slate-400">Last Updated: {{ now()->format('h:i A') }}</div>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('export.stock') }}"
+                class="flex items-center gap-2 bg-white border border-slate-200 px-3 py-2.5 rounded-xl text-[11px] font-black uppercase hover:bg-slate-50 transition-all shadow-sm">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export CSV
+            </a>
+            <div class="flex items-center gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <div class="text-right">
+                    <div class="text-xs font-bold text-slate-400">Live · {{ now()->format('h:i:s A') }}</div>
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto"> --}}
+    {{-- KPI Stats Bar --}}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Ready Stock</p>
+                <p class="text-2xl font-black text-slate-900 leading-tight">{{ number_format($kpis['total_cones']) }}</p>
+                <p class="text-[10px] text-emerald-600 font-bold">cones in packaging</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Orders</p>
+                <p class="text-2xl font-black {{ $kpis['pending_orders'] > 0 ? 'text-blue-600' : 'text-slate-900' }} leading-tight">{{ $kpis['pending_orders'] }}</p>
+                <p class="text-[10px] text-slate-400 font-bold">awaiting fulfillment</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Dispatched Today</p>
+                <p class="text-2xl font-black text-slate-900 leading-tight">{{ number_format($kpis['dispatched_today']) }}</p>
+                <p class="text-[10px] text-purple-600 font-bold">cones shipped</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Faulty This Week</p>
+                <p class="text-2xl font-black {{ $kpis['faulty_this_week'] > 0 ? 'text-red-600' : 'text-slate-900' }} leading-tight">{{ number_format($kpis['faulty_this_week']) }}</p>
+                <p class="text-[10px] text-red-400 font-bold">rolls damaged</p>
+            </div>
+        </div>
+    </div>
+
     <div
         class="relative overflow-x-auto overflow-y-auto max-h-[75vh] rounded-2xl border border-slate-800 shadow-2xl bg-white custom-scrollbar [scrollbar-gutter:stable]">
         <table class="w-full text-left border-collapse min-w-full">
@@ -182,11 +236,12 @@
             {{-- @php $logs = \App\Models\AuditLog::latest()->take(5)->get(); @endphp --}}
             @forelse($logs as $log)
                 <div class="p-3 border-b last:border-0 flex gap-4 items-center">
-                    <span
-                        class="text-[10px] font-bold bg-red-100 text-red-600 px-2 py-1 rounded uppercase">{{ $log->action }}</span>
-                    <span class="text-xs text-slate-600">{{ $log->details }}</span>
-                    <span
-                        class="ml-auto text-[10px] font-bold text-slate-400">{{ $log->created_at->diffForHumans() }}</span>
+                    <span class="text-[10px] font-bold bg-red-100 text-red-600 px-2 py-1 rounded uppercase shrink-0">{{ $log->action }}</span>
+                    <span class="text-xs text-slate-600 flex-1">{{ $log->details }}</span>
+                    @if($log->user_name)
+                        <span class="text-[10px] font-bold text-slate-500 shrink-0">by {{ $log->user_name }}</span>
+                    @endif
+                    <span class="text-[10px] font-bold text-slate-400 shrink-0">{{ $log->created_at->diffForHumans() }}</span>
                 </div>
             @empty
                 <div class="p-4 text-center text-slate-400 text-xs italic">No activity logs found.</div>

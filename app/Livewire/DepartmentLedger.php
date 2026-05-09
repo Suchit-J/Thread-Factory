@@ -17,6 +17,8 @@ class DepartmentLedger extends Component
     public $entry_time;
     public $showDeleteModal = false;
     public $deletingId = null;
+    public $showConversionModal = false;
+    public ?float $converted_qty = null;
     public $filterDate;
     public $thread_type,
         $shade_code,
@@ -55,27 +57,22 @@ class DepartmentLedger extends Component
         return !in_array($this->currentDept, $noShadeDepts);
     }
 
+    private function isConingToPackagingTransfer(): bool
+    {
+        return ($this->type == 'out' && $this->currentDept == 'coning' && $this->targetDept == 'packaging') ||
+               ($this->type == 'in' && $this->currentDept == 'packaging' && $this->targetDept == 'coning');
+    }
+
     public function addEntry()
     {
-        // If it's a pre-dyeing dept, force the shade to 'RAW/WHITE'
-        // if (!$this->isShadeRequired()) {
-        //     $this->shade_code = 'HW';
-        // }
-
         // 1. Dynamic Shade Logic
         if (in_array($this->currentDept, $this->rawDepts)) {
-            // Force validation to only allow these two
-            $this->validate([
-                'shade_code' => 'required|in:HW,WHITE',
-            ]);
+            $this->validate(['shade_code' => 'required|in:HW,WHITE']);
         } else {
-            // Regular validation for other depts
-            $this->validate([
-                'shade_code' => 'required',
-            ]);
+            $this->validate(['shade_code' => 'required']);
         }
 
-        // 1. Basic Validation
+        // 2. Basic Validation
         $this->validate([
             'entry_date' => 'required|date|before_or_equal:today',
             'entry_time' => 'required',
@@ -83,12 +80,10 @@ class DepartmentLedger extends Component
             'shade_code' => 'required',
             'type' => 'required|in:in,out,start',
             'qty' => 'required|numeric|min:0.1',
-            // If it's an 'out' entry, a target department is required
             'targetDept' => 'required_if:type,out,in',
         ]);
 
-        // Check Balance (Keep your existing balance check here)
-        // 2. Real-time Balance Check (Benefit #3)
+        // 3. Balance Check
         if ($this->type == 'out') {
             $balance = Ledger::getBalance($this->currentDept, $this->thread_type, $this->shade_code);
             if ($this->qty > $balance) {
@@ -98,7 +93,6 @@ class DepartmentLedger extends Component
         }
 
         if ($this->type == 'in' && $this->targetDept != 'Factory') {
-            // Checking if the SOURCE (targetDept) has enough to send
             $balance = Ledger::getBalance($this->targetDept, $this->thread_type, $this->shade_code);
             if ($this->qty > $balance) {
                 session()->flash('error', "Source department (" . strtoupper($this->targetDept) . ") does not have enough stock! Available: $balance");
@@ -106,9 +100,34 @@ class DepartmentLedger extends Component
             }
         }
 
-        DB::transaction(function () {
+        // 4. If coning → packaging, ask user for the actual converted cone count
+        if ($this->isConingToPackagingTransfer()) {
+            $this->showConversionModal = true;
+            return;
+        }
 
-            // 3. Create the Outward entry in CURRENT department
+        $this->performSave();
+    }
+
+    public function confirmConversion()
+    {
+        $this->validate([
+            'converted_qty' => 'required|numeric|min:0.1',
+        ]);
+
+        $this->showConversionModal = false;
+        $this->performSave();
+    }
+
+    public function cancelConversion()
+    {
+        $this->showConversionModal = false;
+        $this->converted_qty = null;
+    }
+
+    private function performSave()
+    {
+        DB::transaction(function () {
             $entry = Ledger::create([
                 'entry_date' => $this->entry_date,
                 'entry_time' => $this->entry_time,
@@ -118,87 +137,66 @@ class DepartmentLedger extends Component
                 'qty_in' => ($this->type === 'in' || $this->type == 'start') ? $this->qty : 0,
                 'qty_out' => $this->type === 'out' ? $this->qty : 0,
                 'is_opening' => $this->type === 'start',
-                // Avoid this for 'start' type
-                'additional_info' => $this->type === 'out' ? "Sent to " . strtoupper(str_replace('_', ' ', $this->targetDept)) : ($this->type === 'in' ? "From " . strtoupper(str_replace('_', ' ', $this->targetDept)) : ""),
+                'additional_info' => $this->type === 'out'
+                    ? "Sent to " . strtoupper(str_replace('_', ' ', $this->targetDept))
+                    : ($this->type === 'in' ? "From " . strtoupper(str_replace('_', ' ', $this->targetDept)) : ""),
             ]);
 
-            // 4. Handle the Unit Conversion (The "Roll to Cone" Flip)
-            if (
-                ($this->type == 'out' && $this->targetDept == 'packaging') ||
-                ($this->type == 'in' && $this->currentDept == 'packaging' && $this->targetDept == 'coning')
-            ) {
-
-                // Apply multipliers based on thread type
-                $multiplier = ($this->thread_type == '2/60') ? 15 : 142.5;
-
+            if ($this->isConingToPackagingTransfer()) {
                 if ($this->type == 'out') {
-                    // CASE A: Sitting in Coning, "Pushing" rolls to Packaging.
-                    // Step 3 created the 'Out' in Coning. Now create the 'In' in Packaging (Converted).
-                    $convertedQty = $entry->qty_out * $multiplier;
-
+                    // CASE A: Coning pushes rolls to Packaging.
+                    // User told us how many cones were actually produced.
                     Ledger::create([
                         'entry_date'      => $entry->entry_date,
                         'entry_time'      => $entry->entry_time,
                         'department'      => 'packaging',
                         'thread_type'     => $entry->thread_type,
                         'shade_code'      => $entry->shade_code,
-                        'qty_in'          => $convertedQty, // CONES
+                        'qty_in'          => $this->converted_qty,
                         'parent_id'       => $entry->id,
-                        'additional_info' => "Converted from {$entry->qty_out} Rolls (@{$multiplier}/roll)"
+                        'additional_info' => "Converted from {$entry->qty_out} Rolls ({$this->converted_qty} cones)",
                     ]);
                 } else {
-                    // CASE B: Sitting in Packaging, "Pulling" rolls from Coning.
-                    // Step 3 ALREADY created an 'In' entry in Packaging, but in ROLLS.
-                    // We need to convert that specific row's quantity and update it.
+                    // CASE B: Packaging pulls rolls from Coning.
+                    // Step above created an 'In' in Packaging in Rolls — replace with the user-confirmed cone count.
                     $originalRolls = $entry->qty_in;
-                    $convertedCones = $originalRolls * $multiplier;
 
                     $entry->update([
-                        'qty_in'          => $convertedCones, // Update Rolls to Cones
-                        'additional_info' => "Converted from {$originalRolls} Rolls (@{$multiplier}/roll)"
+                        'qty_in'          => $this->converted_qty,
+                        'additional_info' => "Converted from {$originalRolls} Rolls ({$this->converted_qty} cones)",
                     ]);
 
-                    // Now, create the 'Out' entry in Coning (The source still needs to lose Rolls)
                     Ledger::create([
                         'entry_date'      => $entry->entry_date,
                         'entry_time'      => $entry->entry_time,
                         'department'      => 'coning',
                         'thread_type'     => $entry->thread_type,
                         'shade_code'      => $entry->shade_code,
-                        'qty_out'         => $originalRolls, // Source loses ROLLS
+                        'qty_out'         => $originalRolls,
                         'parent_id'       => $entry->id,
-                        'additional_info' => "Sent to Packaging"
+                        'additional_info' => "Sent to Packaging",
                     ]);
                 }
-            }
-            // 5. Normal Transfer (No conversion for other depts)
-            // 6. Create the Inward entry in TARGET department (Benefit #1 ACHIEVED)
-            // also, create an Outward entry in the TARGET department if type === in
-            else if ($this->type == 'out' || $this->type == 'in') {
+            } elseif ($this->type == 'out' || $this->type == 'in') {
                 Ledger::create([
-                    'entry_date' => $entry->entry_date,
-                    'entry_time' => $entry->entry_time,
-                    'department' => $this->targetDept,
-                    'thread_type' => $entry->thread_type,
-                    'shade_code' => $entry->shade_code,
-                    // LOGIC FLIP:
-                    // If current is 'out' (qty_out), target gets 'in' (qty_in).
-                    // If current is 'in' (qty_in), target gets 'out' (qty_out).
-                    'qty_in' => ($this->type === 'out') ? $entry->qty_out : 0,
-                    'qty_out' => ($this->type === 'in') ? $entry->qty_in : 0,
-
-                    'parent_id' => $entry->id,
+                    'entry_date'      => $entry->entry_date,
+                    'entry_time'      => $entry->entry_time,
+                    'department'      => $this->targetDept,
+                    'thread_type'     => $entry->thread_type,
+                    'shade_code'      => $entry->shade_code,
+                    'qty_in'          => ($this->type === 'out') ? $entry->qty_out : 0,
+                    'qty_out'         => ($this->type === 'in') ? $entry->qty_in : 0,
+                    'parent_id'       => $entry->id,
                     'additional_info' => ($this->type === 'out')
                         ? "From " . strtoupper(str_replace('_', ' ', $this->currentDept))
-                        : "Sent to " . strtoupper(str_replace('_', ' ', $this->currentDept))
+                        : "Sent to " . strtoupper(str_replace('_', ' ', $this->currentDept)),
                 ]);
             }
         });
 
-        // IMPORTANT: After saving, reset to 'now' so the next entry is ready
         $this->entry_date = now()->format('Y-m-d');
         $this->entry_time = now()->format('H:i');
-        $this->reset(['thread_type', 'shade_code', 'qty', 'targetDept']);
+        $this->reset(['thread_type', 'shade_code', 'qty', 'targetDept', 'converted_qty']);
         session()->flash('success', 'Entry and Transfer Successful.');
     }
 

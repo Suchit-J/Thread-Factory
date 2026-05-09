@@ -81,14 +81,17 @@
                     <tr class="border-b border-gray-100">
                         @foreach ($chunk as $item)
                             @php
-                                // Splitting "B:10 C:5"
-                                // $parts = explode(' ', $item->additional_info);
-                                // $b = str_replace('B:', '', $parts[0] ?? 'B:0');
-                                // $c = str_replace('C:', '', $parts[1] ?? 'C:0');
-                                // Fix: Use Regex to find the first two numbers in the string
-                                preg_match_all('/\d+/', $item->additional_info, $matches);
-                                $b = $matches[0][0] ?? 0; // First number found (Boxes)
-                                $c = $matches[0][1] ?? 0; // Second number found (Cones)
+                                $parsed = json_decode($item->additional_info, true);
+                                if (is_array($parsed) && isset($parsed['boxes'])) {
+                                    // New JSON format
+                                    $b = $parsed['boxes'];
+                                    $c = $parsed['cones'];
+                                } else {
+                                    // Legacy "Boxes: X, Cones: Y" format fallback
+                                    preg_match_all('/\d+/', $item->additional_info ?? '', $matches);
+                                    $b = $matches[0][0] ?? 0;
+                                    $c = $matches[0][1] ?? 0;
+                                }
                             @endphp
                             <td class="py-1.5 font-medium truncate">({{ $item->thread_type }}) {{ $item->shade_code }}
                             </td>

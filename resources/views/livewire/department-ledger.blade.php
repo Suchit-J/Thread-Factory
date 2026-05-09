@@ -247,9 +247,14 @@
                     Clear Form
                 </button>
 
-                <button wire:click="addEntry"
-                    class="h-11 flex-[2] bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-sm shadow-lg shadow-blue-200 transition-all active:scale-95 uppercase">
-                    Add Entry
+                <button wire:click="addEntry" wire:loading.attr="disabled" wire:target="addEntry"
+                    class="h-11 flex-[2] bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-black text-sm shadow-lg shadow-blue-200 transition-all active:scale-95 uppercase flex items-center justify-center gap-2">
+                    <svg wire:loading wire:target="addEntry" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                    </svg>
+                    <span wire:loading.remove wire:target="addEntry">Add Entry</span>
+                    <span wire:loading wire:target="addEntry">Saving…</span>
                 </button>
             </div>
         </div>
@@ -344,6 +349,48 @@
             </tr>
         </tfoot>
     </table>
+    @if ($showConversionModal)
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+            <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full mx-4">
+                <div class="text-center mb-5">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800">Conversion Check</h3>
+                    <p class="text-slate-500 mt-2 text-sm">
+                        <span class="font-bold text-slate-700">{{ $qty }} rolls</span> are moving to Packaging.<br>
+                        How many cones were successfully produced?
+                    </p>
+                </div>
+                <div class="mb-5">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">
+                        Converted Cones
+                    </label>
+                    <input type="number" wire:model="converted_qty" placeholder="Enter cone count" min="0.1" step="any"
+                        onkeypress="return event.charCode != 45"
+                        class="h-11 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                        autofocus>
+                    @error('converted_qty')
+                        <span class="text-[10px] text-red-500 font-bold mt-1 block">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="flex gap-3">
+                    <button wire:click="cancelConversion"
+                        class="flex-1 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition">
+                        Cancel
+                    </button>
+                    <button wire:click="confirmConversion"
+                        class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     @if ($showDeleteModal)
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
             <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full mx-4">

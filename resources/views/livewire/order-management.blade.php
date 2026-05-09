@@ -97,9 +97,15 @@
                             </tr>
                         @endforeach
                     </table>
-                    <button wire:click="saveOrder"
-                        class="mt-4 w-full bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-xs tracking-widest">Confirm
-                        & Save Entire Order</button>
+                    <button wire:click="saveOrder" wire:loading.attr="disabled" wire:target="saveOrder"
+                        class="mt-4 w-full bg-slate-800 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed text-white py-3 rounded-xl font-black uppercase text-xs tracking-widest flex items-center justify-center gap-2 transition-all">
+                        <svg wire:loading wire:target="saveOrder" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                        </svg>
+                        <span wire:loading.remove wire:target="saveOrder">Confirm & Save Entire Order</span>
+                        <span wire:loading wire:target="saveOrder">Saving…</span>
+                    </button>
                 </div>
             </div>
         @endif
@@ -147,57 +153,5 @@
                 @endforeach
             </tbody>
         </table>
-    </div>
-
-    <!-- INDIVIDUAL PENDING ORDERS LIST -->
-    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mt-8">
-        <div class="p-4 bg-slate-100 border-b border-slate-200">
-            <h2 class="text-xs font-black uppercase tracking-widest text-slate-500">Live Pending Orders</h2>
-        </div>
-
-        <div class="divide-y divide-slate-100">
-            @forelse(\App\Models\Order::where('status', 'pending')->with('items', 'customer')->latest()->get() as $order)
-                <div class="p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-xs font-black text-slate-800">#{{ $order->order_number }}</span>
-                            <span
-                                class="bg-blue-100 text-blue-700 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase">
-                                {{ $order->customer->name ?? 'WALK-IN' }}
-                            </span>
-                        </div>
-                        <div class="text-[11px] text-slate-500 font-medium">
-                            @foreach ($order->items as $item)
-                                {{ $item->qty_cones }}x {{ $item->shade_code }}
-                                ({{ $item->thread_type }}){{ !$loop->last ? ' • ' : '' }}
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2 w-full md:w-auto">
-                        {{-- DELIVERY COMPLETE BUTTON --}}
-                        <button wire:click="completeOrder({{ $order->id }})"
-                            wire:confirm="Mark this order as fully delivered? This will remove items from production requirements."
-                            class="flex-1 md:flex-none h-10 px-4 bg-green-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-green-700 transition-all flex items-center justify-center gap-2">
-                            ✅ COMPLETE
-                        </button>
-
-                        {{-- TRASH BUTTON --}}
-                        <button wire:click="deleteOrder({{ $order->id }})"
-                            wire:confirm="Are you sure? This will permanently delete this order."
-                            class="h-10 px-4 bg-slate-100 text-slate-400 rounded-xl hover:bg-red-50 hover:text-red-600 transition-all">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            @empty
-                <div class="p-8 text-center text-slate-400 text-xs font-bold uppercase italic">No pending orders found.
-                    Factory is at rest.</div>
-            @endforelse
-        </div>
     </div>
 </div>

@@ -111,9 +111,14 @@
                     </div>
                 @endforeach
             </div>
-            <button wire:click="submitOrder"
-                class="w-full mt-6 bg-emerald-600 h-14 rounded-2xl text-white font-black uppercase tracking-tighter shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition-all active:scale-[0.98]">
-                Complete Dispatch to Dealer
+            <button wire:click="submitOrder" wire:loading.attr="disabled" wire:target="submitOrder"
+                class="w-full mt-6 bg-emerald-600 h-14 rounded-2xl text-white font-black uppercase tracking-tighter shadow-lg shadow-emerald-200 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+                <svg wire:loading wire:target="submitOrder" class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
+                <span wire:loading.remove wire:target="submitOrder">Complete Dispatch to Dealer</span>
+                <span wire:loading wire:target="submitOrder">Processing…</span>
             </button>
         </div>
     @endif

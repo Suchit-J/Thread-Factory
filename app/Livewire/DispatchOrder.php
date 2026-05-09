@@ -124,9 +124,9 @@ class DispatchOrder extends Component
 
                 // ACTION B: Record in Dispatch Ledger for History & PDF
                 Ledger::create(array_merge($commonData, [
-                    'department' => 'dispatched',
-                    'customer_id' => $this->selected_customer,
-                    'additional_info' => "Boxes: {$item['boxes']}, Cones: {$item['cones']}"
+                    'department'      => 'dispatched',
+                    'customer_id'     => $this->selected_customer,
+                    'additional_info' => json_encode(['boxes' => (int) $item['boxes'], 'cones' => (int) $item['cones']]),
                 ]));
             }
         });
