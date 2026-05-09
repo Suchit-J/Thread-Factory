@@ -122,12 +122,6 @@
                 </a>
 
                 <div class="flex items-center gap-3">
-                    <div class="hidden md:flex flex-col items-end mr-4 border-r border-slate-800 pr-4">
-                        <span class="text-[10px] font-black text-slate-500 uppercase">System Status</span>
-                        <span class="text-xs font-bold text-green-500 flex items-center gap-1">
-                            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> ONLINE
-                        </span>
-                    </div>
                     <a href="/"
                         class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-xl font-black text-xs uppercase shadow-lg shadow-blue-500/20 transition-all active:scale-95">
                         Main Overview
@@ -136,9 +130,19 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between border-t border-slate-800/50 pt-4 gap-4">
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] font-black uppercase">
+                {{-- <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] font-black uppercase">
                     <div class="flex gap-5">
-                        <a href="/ledger/raw_storage" class="text-slate-400 hover:text-white transition-colors">Raw</a>
+                        <a href="/ledger/raw_storage"
+                        class="{{ request()->is('ledger/raw_storage') ? 'underline text-slate-400 hover:text-white' : 'text-slate-400 hover:text-white' }} transition-colors"
+                        >Raw</a>
+                        <a href="/ledger/raw_storage"
+                            @class([
+                                'px-3 py-2 text-sm font-medium rounded-md transition-all',
+                                'text-slate-300 hover:text-white hover:bg-slate-800',
+                                'text-white font-semibold border-b-2 border-white bg-slate-800/40' => request()->is('ledger/raw_storage'),
+                            ])>
+                        RAW
+                        </a>
                         <a href="/ledger/rewind_process"
                             class="text-slate-400 hover:text-white transition-colors">Rewind</a>
                         <a href="/ledger/damaged_rewind"
@@ -164,18 +168,150 @@
                     <div class="flex gap-5 border-l border-slate-800 pl-6">
                         <a href="/ledger/coning" class="text-slate-400 hover:text-white transition-colors">Coning</a>
                         <a href="/ledger/packaging" class="text-slate-400 hover:text-white transition-colors">Pkg</a>
-                        {{-- <a href="/ledger/dispatched"
-                            class="text-green-500 font-black hover:text-green-400 transition-colors">Dispatch</a> --}}
+                        <a href="/ledger/dispatched"
+                            class="text-green-500 font-black hover:text-green-400 transition-colors">Dispatch</a>
                     </div>
+                </div> --}}
+                @php
+                    $link = 'px-1 pb-1 border-b-2 transition-all text-sm';
+                @endphp
+
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] uppercase">
+                    {{-- GROUP 1 --}}
+                    <div class="flex items-center gap-5">
+                        <a href="/ledger/raw_storage" @class([
+                            $link,
+                            'text-slate-400 border-transparent hover:text-white hover:border-slate-600',
+                            'text-white border-white font-semibold' => request()->is(
+                                'ledger/raw_storage'),
+                        ])>
+                            RAW
+                        </a>
+
+                        <a href="/ledger/rewind_process" @class([
+                            $link,
+                            'text-slate-400 border-transparent hover:text-white hover:border-slate-600',
+                            'text-white border-white font-semibold' => request()->is(
+                                'ledger/rewind_process'),
+                        ])>
+                            REWIND
+                        </a>
+
+                        <a href="/ledger/damaged_rewind" @class([
+                            $link,
+                            'text-red-400/80 border-transparent hover:text-red-300 hover:border-red-400/50',
+                            'text-red-300 !border-red-400 font-semibold' => request()->is(
+                                'ledger/damaged_rewind'),
+                        ])>
+                            DMG-REW
+                        </a>
+
+                        <a href="/ledger/rewind_storage" @class([
+                            $link,
+                            'text-slate-400 border-transparent hover:text-white hover:border-slate-600',
+                            'text-white border-white font-semibold' => request()->is(
+                                'ledger/rewind_storage'),
+                        ])>
+                            REW-STG
+                        </a>
+
+                    </div>
+
+                    {{-- GROUP 2 --}}
+                    <div class="flex items-center gap-5 border-l border-slate-800 pl-6">
+
+                        <a href="/ledger/dyeing" @class([
+                            $link,
+                            'text-purple-400 border-transparent hover:text-purple-300 hover:border-purple-400/50',
+                            'text-purple-300 !border-purple-400 font-semibold' => request()->is(
+                                'ledger/dyeing'),
+                        ])>
+                            DYEING
+                        </a>
+
+                        <a href="/ledger/wet_storage" @class([
+                            $link,
+                            'text-slate-400 border-transparent hover:text-white hover:border-slate-600',
+                            'text-white border-white font-semibold' => request()->is(
+                                'ledger/wet_storage'),
+                        ])>
+                            WET-STG
+                        </a>
+
+                        <a href="/ledger/faulty_dyed" @class([
+                            $link,
+                            'text-red-400/80 border-transparent hover:text-red-300 hover:border-red-400/50',
+                            'text-red-300 !border-red-400 font-semibold' => request()->is(
+                                'ledger/faulty_dyed'),
+                        ])>
+                            DMG-DYE
+                        </a>
+
+                        <a href="/ledger/fd_rewind_process" @class([
+                            $link,
+                            'text-purple-400/70 border-transparent hover:text-purple-300 hover:border-purple-400/50',
+                            'text-purple-300 !border-purple-400 font-semibold' => request()->is(
+                                'ledger/fd_rewind_process'),
+                        ])>
+                            FD-REW
+                        </a>
+
+                        <a href="/ledger/fd_rewind_storage" @class([
+                            $link,
+                            'text-purple-400/70 border-transparent hover:text-purple-300 hover:border-purple-400/50',
+                            'text-purple-300 !border-purple-400 font-semibold' => request()->is(
+                                'ledger/fd_rewind_storage'),
+                        ])>
+                            FD-STG
+                        </a>
+
+                        <a href="/ledger/oven" @class([
+                            $link,
+                            'text-orange-400 border-transparent hover:text-orange-300 hover:border-orange-400/50',
+                            'text-orange-300 !border-orange-400 font-semibold' => request()->is(
+                                'ledger/oven'),
+                        ])>
+                            OVEN
+                        </a>
+
+                    </div>
+
+                    {{-- GROUP 3 --}}
+                    <div class="flex items-center gap-5 border-l border-slate-800 pl-6">
+
+                        <a href="/ledger/coning" @class([
+                            $link,
+                            'text-slate-400 border-transparent hover:text-white hover:border-slate-600',
+                            'text-white border-white font-semibold' => request()->is('ledger/coning'),
+                        ])>
+                            CONING
+                        </a>
+
+                        <a href="/ledger/packaging" @class([
+                            $link,
+                            'text-slate-400 border-transparent hover:text-white hover:border-slate-600',
+                            'text-white border-white font-semibold' => request()->is(
+                                'ledger/packaging'),
+                        ])>
+                            PKG
+                        </a>
+
+                    </div>
+
                 </div>
 
-                <div class="flex items-center gap-6">
+                <div class="flex items-center gap-3 pb-1">
+                    <a href="{{ route('orders') }}"
+                        class="flex items-center gap-3 p-3 rounded-xl transition-all {{ request()->routeIs('orders') ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-100' }}">
+                        {{-- <svg ...> <!-- Icon --> </svg> --}}
+                        <span class="text-xs font-black uppercase tracking-normal">Orders</span>
+                    </a>
                     <a href="{{ route('customers') }}"
-                        class="text-[11px] font-black text-slate-500 hover:text-white uppercase tracking-widest transition-colors">
+                        class="text-[11px] font-black {{ request()->routeIs('customers') ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-100' }} uppercase tracking-normal flex items-center gap-3 p-3 rounded-xl transition-all">
                         Customers
                     </a>
                     <a href="{{ route('dispatch.history') }}"
-                        class="text-[11px] font-black text-slate-500 hover:text-white uppercase tracking-widest transition-colors">
+                        class="text-[11px] font-black {{ request()->routeIs('dispatch.history') ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-100' }} uppercase tracking-normal flex items-center gap-3 p-3 rounded-xl transition-all">
                         📜 History
                     </a>
                     <a href="{{ route('dispatch') }}"

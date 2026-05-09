@@ -1,8 +1,3 @@
-@php
-    $totalWipRolls = $stocks->sum('total_wip_rolls');
-    $totalFinishedCones = $stocks->sum('total_finished_cones');
-@endphp
-
 <div class="p-6 bg-slate-50 min-h-screen">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
@@ -26,7 +21,7 @@
                 <div class="px-3">
                     <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest">Viewing Records
                         For:</label>
-                    <input type="date" wire:model.live="filterDate"
+                    <input type="date" wire:model.live.debounce.300ms="filterDate"
                         class="text-sm font-bold text-blue-600 outline-none border-none p-0 focus:ring-0">
                 </div>
                 <button wire:click="$set('filterDate', '{{ now()->format('Y-m-d') }}')"
@@ -88,8 +83,8 @@
                             <select wire:model.live="selectedThreadType"
                                 class="bg-transparent text-[9px] font-black text-blue-600 border-none p-0 focus:ring-0 cursor-pointer uppercase">
                                 <option value="all">Show All</option>
-                                <option value="2/60">400m Only</option>
-                                <option value="3/68">5000m Only</option>
+                                <option value="2/60">5000m Only</option>
+                                <option value="3/68">400m Only</option>
                             </select>
                         </div>
                     </th>
@@ -130,7 +125,7 @@
                         {{-- <td class="p-3"> --}}
                         <td
                             class="p-4 sticky left-0 w-48 bg-white z-10 border-r border-slate-100 group-hover:bg-blue-50">
-                            <div class="font-black text-slate-800 text-sm">{{ $stock->thread_type === '2/60' ? '400m' : '5000m' }}</div>
+                            <div class="font-black text-slate-800 text-sm">{{ $stock->thread_type === '2/60' ? '5000m' : '400m' }}</div>
                             <div
                                 class="text-[10px] font-bold {{ $stock->shade_code == 'HW' ? 'text-slate-400' : 'text-blue-600' }}">
                                 {{ $stock->shade_code }}

@@ -139,10 +139,32 @@ class DispatchOrder extends Component
         session()->flash('success', 'Order cleared.');
     }
 
+    // public function render()
+    // {
+    //     return view('livewire.dispatch-order', [
+    //         'shades' => Shade::where('code', 'like', '%' . $this->search . '%')->take(10)->get(),
+    //         'customers' => Customer::all()
+    //     ]);
+    // }
     public function render()
     {
+        $search = $this->search;
+
+        $query = Shade::query();
+
+        if ($search !== null && $search !== '') {
+            $query->where('code', 'like', '%' . $search . '%')
+                ->orderByRaw("
+                  CASE
+                      WHEN code = ? THEN 1
+                      WHEN code LIKE ? THEN 2
+                      ELSE 3
+                  END
+              ", [$search, $search . '%']);
+        }
+
         return view('livewire.dispatch-order', [
-            'shades' => Shade::where('code', 'like', '%' . $this->search . '%')->take(10)->get(),
+            'shades' => $query->take(10)->get(),
             'customers' => Customer::all()
         ]);
     }

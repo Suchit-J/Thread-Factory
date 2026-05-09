@@ -31,8 +31,14 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-50">
-                @foreach ($orders as $order)
-                    <tr class="hover:bg-slate-50 transition-colors">
+                @foreach ($history as $order)
+                    @php
+                        // Grouping logic for the row
+                        $uniqueTypes = $order->items->pluck('thread_type')->unique()->implode(', ');
+                        $totalCones = $order->items->sum('qty_cones');
+                        $shadeCount = $order->items->count();
+                    @endphp
+                    {{-- <tr class="hover:bg-slate-50 transition-colors">
                         <td class="p-4">
                             <div class="text-sm font-black text-slate-800">{{ $order->entry_date }}</div>
                             <div class="text-[10px] font-bold text-slate-400 uppercase">{{ $order->entry_time }}</div>
@@ -47,7 +53,7 @@
                         </td>
                         <td class="p-4 text-right">
                             <a
-                            {{-- href="/print-dispatch?date={{ $order->entry_date }}&time={{ $order->entry_time }}&customer={{ $order->customer_id }}" --}}
+                            href="/print-dispatch?date={{ $order->entry_date }}&time={{ $order->entry_time }}&customer={{ $order->customer_id }}"
                             href="{{ route('print.dispatch', ['token' => Illuminate\Support\Facades\Crypt::encryptString($order->entry_date . '|' . $order->entry_time . '|' . ($order->customer_id ?? 'null'))]) }}"
                                 target="_blank"
                                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2">
@@ -59,13 +65,37 @@
                                 Print Packing List
                             </a>
                         </td>
+                    </tr> --}}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="p-6">
+                            <div class="text-sm font-black text-slate-800">{{ $order->created_at->format('Y-m-d') }}
+                            </div>
+                            <div class="text-[10px] font-bold text-slate-400">{{ $order->created_at->format('H:i') }}
+                            </div>
+                        </td>
+                        <td class="p-6 text-blue-600 font-black uppercase italic">
+                            {{ $order->customer->name ?? 'WALK-IN' }}
+                            <div class="text-[10px] text-slate-400 font-bold">{{ $order->customer->city ?? '-' }}</div>
+                        </td>
+                        <td class="p-6 text-xs font-bold text-slate-600">{{ $uniqueTypes }}</td>
+                        <td class="p-6 text-sm font-black text-slate-800">{{ $shadeCount }} Shades</td>
+                        <td class="p-6 text-sm font-black text-slate-800">{{ number_format($totalCones) }}</td>
+                        <td class="p-6 text-right">
+                            <a href="{{ route('order-details', $order->id) }}"
+                                class="inline-flex items-center gap-2 px-6 py-3 bg-white border-2 border-slate-100 text-slate-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:border-blue-600 hover:text-blue-600 transition-all">
+                                👁️ View Details
+                            </a>
+                        </td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     </div>
 
-    <div class="mt-4 px-2">
+    {{-- <div class="mt-4 px-2">
         {{ $orders->links() }}
+    </div> --}}
+    <div class="p-6 border-t border-slate-50">
+        {{ $history->links() }}
     </div>
 </div>

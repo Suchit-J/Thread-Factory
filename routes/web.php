@@ -6,6 +6,8 @@ use App\Livewire\DepartmentLedger;
 use App\Livewire\DispatchHistory;
 use App\Livewire\DispatchOrder;
 use App\Livewire\FactoryDashboard;
+use App\Livewire\OrderManagement;
+use App\Livewire\OrderDetails;
 use App\Models\Customer;
 use App\Models\Ledger;
 use Illuminate\Support\Facades\Crypt;
@@ -17,6 +19,8 @@ Route::get('/ledger/{dept}', DepartmentLedger::class)->name('ledger');
 // NEW: Dispatch & Customers
 Route::get('/dispatch', DispatchOrder::class)->name('dispatch');
 Route::get('/customers', CustomerManagement::class)->name('customers');
+Route::get('/orders', OrderManagement::class)->name('orders');
+Route::get('/orders/{order}', OrderDetails::class)->name('order-details');
 
 route::get('/dispatch/history', DispatchHistory::class)->name('dispatch.history');
 

@@ -22,10 +22,10 @@
                 Type</label>
             <div class="flex gap-2">
                 <button wire:click="$set('thread_type', '2/60')"
-                    class="flex-1 h-12 rounded-xl font-black text-xs {{ $thread_type == '2/60' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-slate-100 text-slate-500' }}">400
+                    class="flex-1 h-12 rounded-xl font-black text-xs {{ $thread_type == '2/60' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-slate-100 text-slate-500' }}">5000
                     MTR</button>
                 <button wire:click="$set('thread_type', '3/68')"
-                    class="flex-1 h-12 rounded-xl font-black text-xs {{ $thread_type == '3/68' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-slate-100 text-slate-500' }}">5000
+                    class="flex-1 h-12 rounded-xl font-black text-xs {{ $thread_type == '3/68' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-slate-100 text-slate-500' }}">400
                     MTR</button>
             </div>
         </div>
@@ -48,7 +48,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
         <div class="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
             <h3 class="font-black text-slate-800 uppercase text-xs tracking-tighter">Add Shades to Order</h3>
-            <input type="text" wire:model.live="search" placeholder="Search Shade..."
+            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search Shade..."
                 class="h-9 px-4 rounded-lg border border-slate-200 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500">
         </div>
         <table class="w-full text-left">
@@ -89,7 +89,7 @@
                         class="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-emerald-200">
                         <div class="flex gap-4">
                             <span
-                                class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-xs font-black">{{ $thread_type }}</span>
+                                class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-xs font-black">{{ $item['thread_type'] }}</span>
                             <span class="font-black text-slate-800">{{ $item['shade'] }}</span>
                         </div>
                         <div class="flex gap-8 items-center">
